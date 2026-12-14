@@ -114,8 +114,6 @@ The figures of the post are drawn by the three scripts in `blog_figures/`:
 
 Two models count as different on a metric when the gap between their three-seed means exceeds twice the pooled seed standard deviation, a Welch test gives p < 0.05, and the gap is above 0.01 nats. They count as the same when the gap is below one pooled standard deviation. Anything in between is reported as undetermined. A run counts as diverged when its loss becomes non-finite or stays above 9 for 200 steps, or when its smoothed loss sits at least one nat above its own running minimum for 100 steps after warmup.
 
-## Notes
+## Checkpoints
 
-- Comments in the code that cite sections of `PROTOCOL` or `HYPOTHESES` refer to the project's working protocol and its record of decision rules, which are not part of this release.
-- Model checkpoints are not included. Scripts that evaluate a checkpoint (`asink.evaluate`, `asink.quant`, `asink.ma_where`) need a model trained with the corresponding config.
-- Result rows record the software versions, the GPU model and the commit of the development repository each run was made from. Machine names and storage paths have been removed.
+Model checkpoints are not included. The scripts that evaluate a checkpoint (`asink.evaluate`, `asink.quant`, `asink.ma_where`) need a model trained with the corresponding config.
