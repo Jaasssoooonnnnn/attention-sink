@@ -1,0 +1,13 @@
+# H2 primary (HYPOTHESES v1.3): 2606.24752-style plasticity probe from a function-sweep run's step-8640
+# branch point. Reset optimizer and step, re-warmup 200 steps, then constant peak LR (the arm's own LR);
+# 100% held-out code for 1907 steps x 0.52M = 1.0B tokens (code train set: 1.4B, no repetition);
+# code and general val every 100 steps -> AUC. The branch point is shared with the injection branch,
+# which runs right after the probe in the same job and deletes it (configs/grids/function_branches.yaml).
+include: [function_base.yaml]
+train: {steps: 1907, warmup: 200, schedule: constant}
+inject: {enabled: true, start_frac: 0.0, ratio: 1.0}
+init_from: {parent: auto, step: 8640, reset_optimizer: true, reset_step: true,
+            parent_set: {train.warmup: 500}}   # parent name uses the parent's warmup, not the probe's
+log: {eval_every: 100, diag_every: 100000, diag_early: []}
+ckpt: {keep_fracs: [], keep_final: false}
+final_evals: []

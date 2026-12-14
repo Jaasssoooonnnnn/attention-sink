@@ -1,0 +1,6 @@
+# HYPOTHESES v1.9 §E: seed-0 reruns of the four main arms, identical to the function sweep except that
+# the diagnostics now record the per-layer effective rank (asink/diagnostics.py _rank_stats) and the
+# final weights are kept (fp32). Own results group: the function-sweep rows are not overwritten.
+include: [function_base.yaml]
+group: function_rank
+ckpt: {keep_fracs: [], keep_final: true, final_dtype: fp32}

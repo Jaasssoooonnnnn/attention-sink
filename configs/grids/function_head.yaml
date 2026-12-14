@@ -1,0 +1,14 @@
+# HYPOTHESES v1.9 §C2 (PI 2026-11-15): scalar per-head gate control (gate_mode=head), 3 seeds, gated's LR.
+# Same recipe, results group and hardware (B200) as the function sweep. Each pack = [main run, probe] of
+# one seed, in that order: the probe reads the main run's step-8640 branch point and deletes it.
+# The main run keeps its final weights (fp32, ~0.65 GB) so later diagnostics need no retraining.
+group: function
+queue: function_head
+base: configs/function_base.yaml
+axes:
+  seed: [0, 1, 2]
+arms:
+  gated_head:        [model.attn=gated, model.gate_mode=head, train.lr=0.004, ckpt.keep_final=true, ckpt.final_dtype=fp32]
+  gated_head_probe:  ['@base=configs/probe_base.yaml', model.attn=gated, model.gate_mode=head, train.lr=0.004, init_from.delete_after=true]
+est_min: {gated: 200}   # main run 200; the probe (~37) is over-estimated on purpose, the key is per arm
+pack_n: 2

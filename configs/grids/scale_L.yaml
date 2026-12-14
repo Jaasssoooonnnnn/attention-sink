@@ -1,0 +1,15 @@
+# 4 arms x 1 seed at ~300M (submit after the function branches). train.lr is filled by
+# scripts/fill_function_lr.py as the M choice x lr_scale. Each run spans several 6 h jobs (resume).
+group: scale_L
+base: configs/scale_L_base.yaml
+lr_scale: 0.75
+axes:
+  seed: [0, 1, 2]   # v1.8: seeds 1, 2 added (PI 2026-10-19)
+arms:
+  softmax:  [model.attn=softmax,  train.lr=0.003]
+  gated:    [model.attn=gated,    train.lr=0.003]
+  softpick: [model.attn=softpick, train.lr=0.0015]
+  vscale:   [model.attn=vscale,   train.lr=0.0015]
+# ~3.6x the M model's FLOPs per token; softpick/softmax throughput ratio 0.86 at L (gpu201 H20 benchmark)
+est_min: {softmax: 685, gated: 720, softpick: 800, vscale: 720}
+pack_n: 1

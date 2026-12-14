@@ -1,0 +1,13 @@
+# HYPOTHESES appendix F (PI 2026-12-12): 4 arms x 3 seeds = 12 runs of 5.03B tokens, warmup 0, LR 4e-3.
+# Hopper (H100 or H200).
+group: stability_long
+base: configs/stability_long_base.yaml
+axes:
+  seed: [0, 1, 2]
+arms:
+  softmax:       [model.attn=softmax]
+  gated:         [model.attn=gated]
+  softpick_f32:  [model.attn=softpick, model.explicit_fp32_scores=true]
+  vscale:        [model.attn=vscale]
+est_min: {softmax: 190, gated: 200, softpick: 310, vscale: 200}   # H200; H100 is ~15% slower
+pack_n: 1

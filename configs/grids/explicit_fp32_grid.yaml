@@ -1,0 +1,21 @@
+# HYPOTHESES appendix E (PI 2026-12-12): explicit fp32 softmax in the 7 cells of the stability grid that
+# do not have it yet, x 3 seeds = 21 runs. The 8th cell (8e-3, warmup 200) is in results/explicit_fix.
+# Hopper (H100 or H200).
+group: explicit_fp32_grid
+base: configs/explicit_fp32_grid_base.yaml
+axes:
+  seed: [0, 1, 2]
+  train.warmup: [0]
+  train.lr: [0.001, 0.002, 0.004, 0.008]
+extra:
+  - [seed=0, train.warmup=200, train.lr=0.001]
+  - [seed=0, train.warmup=200, train.lr=0.002]
+  - [seed=0, train.warmup=200, train.lr=0.004]
+  - [seed=1, train.warmup=200, train.lr=0.001]
+  - [seed=1, train.warmup=200, train.lr=0.002]
+  - [seed=1, train.warmup=200, train.lr=0.004]
+  - [seed=2, train.warmup=200, train.lr=0.001]
+  - [seed=2, train.warmup=200, train.lr=0.002]
+  - [seed=2, train.warmup=200, train.lr=0.004]
+est_min: {softmax: 55}
+pack_n: 1

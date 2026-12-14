@@ -1,0 +1,41 @@
+{
+ "main_grid_same_cells": {
+  "gated": {
+   "n": 12,
+   "D": 0,
+   "spikes": 1
+  },
+  "softmax": {
+   "n": 12,
+   "D": 0,
+   "spikes": 11
+  },
+  "softpick": {
+   "n": 12,
+   "D": 3,
+   "spikes": 26
+  },
+  "vscale": {
+   "n": 12,
+   "D": 0,
+   "spikes": 3
+  }
+ },
+ "H1-Q": {
+  "gated-qk": {
+   "n": 12,
+   "D": 0,
+   "spikes": 0
+  },
+  "softmax-qk": {
+   "n": 12,
+   "D": 0,
+   "spikes": 3
+  }
+ },
+ "gpu": {
+  "NVIDIA H200": 24
+ },
+ "complete": true,
+ "verdict": "descriptive only (main grid: softmax and gated agree in these cells)"
+}

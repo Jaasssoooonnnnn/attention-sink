@@ -1,0 +1,4 @@
+# HYPOTHESES H1-F, step 1 (v1.15): softmax pushed past the main grid (higher LR, clipping off) to find
+# where it fails. Scouting only: picks the cells of the formal grid, never enters a verdict.
+include: [stability_base.yaml]
+group: stability_fail_scout

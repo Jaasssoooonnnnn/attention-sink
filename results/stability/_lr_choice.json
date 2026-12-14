@@ -1,0 +1,27 @@
+{
+ "softmax": {
+  "lr": 0.004,
+  "val": 3.2406328171491623,
+  "at_grid_edge_low": false
+ },
+ "vscale": {
+  "lr": 0.002,
+  "val": 3.2820516328016915,
+  "at_grid_edge_low": false
+ },
+ "gated": {
+  "lr": 0.004,
+  "val": 3.218923325339953,
+  "at_grid_edge_low": false
+ },
+ "softpick": {
+  "lr": 0.002,
+  "val": 3.229833091298739,
+  "at_grid_edge_low": false
+ },
+ "gated-const": {
+  "lr": 0.004,
+  "val": 3.218923325339953,
+  "at_grid_edge_low": false
+ }
+}

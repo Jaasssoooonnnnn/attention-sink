@@ -1,0 +1,4 @@
+# HYPOTHESES appendix B (v1.9): softpick with fp32 logits in the no-warmup cells of the stability grid.
+# Own results group so the appendix-A numbers (group explicit_fix, one cell) stay untouched.
+include: [stability_base.yaml]
+group: explicit_fix_wu0

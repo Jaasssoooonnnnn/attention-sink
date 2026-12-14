@@ -1,0 +1,4 @@
+# Path control: softmax forced onto the explicit fp32 attention path that softpick uses.
+include: [stability_base.yaml]
+group: stability_explicit
+model: {force_explicit: true}

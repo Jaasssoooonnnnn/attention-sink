@@ -1,0 +1,12 @@
+# HYPOTHESES appendix B (PI 2026-11-15): softpick with fp32 logits x the four no-warmup cells x 3 seeds.
+# Compared with the main stability grid's softmax / V-scale / gated in the same cells. Hopper queue.
+group: explicit_fix_wu0
+base: configs/explicit_fix_wu0_base.yaml
+axes:
+  seed: [0, 1, 2]
+  train.warmup: [0]
+  train.lr: [1.0e-3, 2.0e-3, 4.0e-3, 8.0e-3]
+arms:
+  softpick_f32:  [model.attn=softpick, model.explicit_fp32_scores=true]
+est_min: {softpick: 62}
+pack_n: 3

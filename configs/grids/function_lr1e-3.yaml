@@ -1,0 +1,16 @@
+# PROVISIONAL main runs at LR 1e-3 for every arm (HYPOTHESES v1.4 §0.7), enqueued before the stability
+# grid finishes. After the LR choice, function.yaml (tuned LRs) is submitted: arms whose tuned LR is 1e-3
+# reuse these runs (same names); the others are rerun. 4 arms + gated_const, 3 seeds.
+group: function
+queue: function_lr1e-3
+base: configs/function_base.yaml
+axes:
+  seed: [0, 1, 2]
+arms:
+  softmax:       [model.attn=softmax,  train.lr=0.001]
+  gated:         [model.attn=gated,    train.lr=0.001]
+  softpick:      [model.attn=softpick, train.lr=0.001]
+  vscale:        [model.attn=vscale,   train.lr=0.001]
+  gated_const:   [model.attn=gated, model.gate_mode=const, train.lr=0.001]   # same LR as gated
+est_min: {softmax: 190, gated: 200, softpick: 285, vscale: 200}   # 5.03B tokens + in-job evals
+pack_hours: 5

@@ -1,0 +1,3 @@
+# HYPOTHESES H1-F2 (v1.16): the four arms at the learning rates where softmax stops learning.
+include: [stability_base.yaml]
+group: stability_fail

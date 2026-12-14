@@ -1,0 +1,37 @@
+{
+ "main_grid_same_cells": {
+  "gated": {
+   "n": 12,
+   "D": 0,
+   "spikes": 1
+  },
+  "softmax": {
+   "n": 12,
+   "D": 0,
+   "spikes": 11
+  },
+  "softpick": {
+   "n": 12,
+   "D": 3,
+   "spikes": 26
+  },
+  "vscale": {
+   "n": 12,
+   "D": 0,
+   "spikes": 3
+  }
+ },
+ "H1-P": {
+  "softmax-expl": {
+   "n": 12,
+   "D": 3,
+   "spikes": 34
+  }
+ },
+ "gpu": {
+  "NVIDIA H200": 10,
+  "NVIDIA H100 80GB HBM3": 2
+ },
+ "complete": true,
+ "verdict": "softpick difference may come from the numerical path"
+}

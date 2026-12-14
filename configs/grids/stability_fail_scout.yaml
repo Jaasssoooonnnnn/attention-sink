@@ -1,0 +1,17 @@
+# HYPOTHESES H1-F step 1 (PI 2026-12-12): softmax, seed 0, 12 runs. Hopper (H100 or H200).
+#   clipping on : LR {16e-3, 32e-3}            x warmup {200, 0}
+#   clipping off: LR {4e-3, 8e-3, 16e-3, 32e-3} x warmup {200, 0}
+group: stability_fail_scout
+base: configs/stability_fail_scout_base.yaml
+axes:
+  seed: [0]
+  train.warmup: [200, 0]
+arms:
+  clip_16:   [model.attn=softmax, train.lr=0.016]
+  clip_32:   [model.attn=softmax, train.lr=0.032]
+  noclip_4:  [model.attn=softmax, train.lr=0.004, train.grad_clip=0]
+  noclip_8:  [model.attn=softmax, train.lr=0.008, train.grad_clip=0]
+  noclip_16: [model.attn=softmax, train.lr=0.016, train.grad_clip=0]
+  noclip_32: [model.attn=softmax, train.lr=0.032, train.grad_clip=0]
+est_min: {softmax: 40}
+pack_n: 1

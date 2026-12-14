@@ -1,0 +1,14 @@
+# Main runs: 4 arms + the input-independent gate control (gated_const, HYPOTHESES v1.3), 3 seeds. LR per arm = argmin final val loss of the
+# stability grid's warmup=200 row (3-seed mean); fill before expanding (grid.py refuses TBD).
+group: function
+base: configs/function_base.yaml
+axes:
+  seed: [0, 1, 2]
+arms:
+  softmax:       [model.attn=softmax,  train.lr=0.004]
+  gated:         [model.attn=gated,    train.lr=0.004]
+  softpick:      [model.attn=softpick, train.lr=0.002]
+  vscale:        [model.attn=vscale,   train.lr=0.002]
+  gated_const:   [model.attn=gated, model.gate_mode=const, train.lr=0.004]   # same LR as gated
+est_min: {softmax: 190, gated: 200, softpick: 285, vscale: 200}   # 5.03B tokens + in-job evals
+pack_hours: 5

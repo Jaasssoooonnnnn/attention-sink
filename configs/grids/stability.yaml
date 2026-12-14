@@ -1,0 +1,12 @@
+# 4 arms x 4 LR x 2 warmup x 3 seeds = 96 runs. Pre-registered in HYPOTHESES.md H1.
+# The warmup=200 row doubles as the per-arm LR tuning for the function sweep (HYPOTHESES.md §0).
+group: stability
+base: configs/stability_base.yaml
+axes:
+  seed: [0, 1, 2]
+  train.warmup: [200, 0]
+  train.lr: [1.0e-3, 2.0e-3, 4.0e-3, 8.0e-3]
+  model.attn: [softmax, gated, softpick, vscale]
+# measured on H200 (M model): softmax 474k tok/s, softpick 308k tok/s; gated/vscale assumed ~+5%
+est_min: {softmax: 40, gated: 43, softpick: 60, vscale: 43}
+pack_hours: 5

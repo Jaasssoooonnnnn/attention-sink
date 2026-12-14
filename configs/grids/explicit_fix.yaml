@@ -1,0 +1,15 @@
+# HYPOTHESES appendix A (PI 2026-10-19): explicit softmax and softpick x {current, fp32 logits} x 3 seeds
+# in the cell where both diverged 3/3 (LR 8e-3, warmup 200). Hopper queue.
+group: explicit_fix
+base: configs/explicit_fix_base.yaml
+axes:
+  seed: [0, 1, 2]
+  train.warmup: [200]
+  train.lr: [8.0e-3]
+arms:
+  softmax_expl:      [model.attn=softmax, model.force_explicit=true]
+  softmax_expl_f32:  [model.attn=softmax, model.force_explicit=true, model.explicit_fp32_scores=true]
+  softpick:          [model.attn=softpick]
+  softpick_f32:      [model.attn=softpick, model.explicit_fp32_scores=true]
+est_min: {softmax: 55, softpick: 62}
+pack_n: 1

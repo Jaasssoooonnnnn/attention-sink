@@ -1,0 +1,11 @@
+# softmax, gated x QK-norm x LR {4e-3, 8e-3} x warmup {200, 0} x 3 seeds = 24 runs; compared with the
+# same cells of the main stability grid (no QK-norm). Submit last.
+group: stability_qknorm
+base: configs/stability_qknorm_base.yaml
+axes:
+  seed: [0, 1, 2]
+  train.warmup: [200, 0]
+  train.lr: [4.0e-3, 8.0e-3]
+  model.attn: [softmax, gated]
+est_min: {softmax: 42, gated: 45}
+pack_n: 1   # one task per pack: lets several Hopper workers share the grid (2026-10-18)

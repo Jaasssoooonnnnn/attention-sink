@@ -1,0 +1,7 @@
+group: repro_gate
+base: configs/repro_gate.yaml
+axes:
+  seed: [0]
+  model.attn: [softmax, gated, softpick, vscale]
+est_min: 90
+pack_hours: 4   # one arm per job

@@ -1,0 +1,7 @@
+# Reproduction gate (H20): S model, ~2.1B tokens, one seed per arm. PROTOCOL.md §5.
+include: [base.yaml, model_S.yaml]
+group: repro_gate
+seed: 0
+train: {batch_size: 256, micro_batch: 32, steps: 8000, lr: 1.0e-3, warmup: 500}
+ckpt: {keep_final: false}          # all evals run in-job; no checkpoints kept
+final_evals: [length, kv, abstain, migration]

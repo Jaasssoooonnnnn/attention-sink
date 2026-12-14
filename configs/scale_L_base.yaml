@@ -1,0 +1,7 @@
+# Scale point (HYPOTHESES v1.3): L model (d1024 L24, ~308M non-embedding), same recipe and token budget
+# as the function sweep (9600 steps x 0.52M = 5.03B tokens), 1 seed. LR = M-selected LR x 0.75 (not
+# re-swept: an assumption). No branch point; evals in-job; no checkpoint kept.
+include: [function_base.yaml, model_L.yaml]
+group: scale_L
+train: {micro_batch: 16}
+ckpt: {keep_fracs: [], keep_final: false}

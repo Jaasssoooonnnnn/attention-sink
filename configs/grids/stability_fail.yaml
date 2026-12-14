@@ -1,0 +1,17 @@
+# HYPOTHESES H1-F2 (v1.16, PI 2026-12-13): 4 arms x LR {16e-3, 32e-3} x warmup {200, 0} x 3 seeds = 48 runs,
+# clipping on (the main stability grid extended upward by two LR steps). Primary metric: final val loss.
+# The H1-F scouting grid showed softmax does not diverge here but stops learning (final loss ~6).
+# Hopper (H100 or H200).
+group: stability_fail
+base: configs/stability_fail_base.yaml
+axes:
+  seed: [0, 1, 2]
+  train.warmup: [200, 0]
+  train.lr: [0.016, 0.032]
+arms:
+  softmax:       [model.attn=softmax]
+  gated:         [model.attn=gated]
+  softpick_f32:  [model.attn=softpick, model.explicit_fp32_scores=true]
+  vscale:        [model.attn=vscale]
+est_min: {softmax: 40, gated: 43, softpick: 62, vscale: 43}
+pack_n: 1

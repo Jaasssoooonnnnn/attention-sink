@@ -1,0 +1,11 @@
+# NOT SUBMITTED unless H1 shows softpick differing from softmax/gated (PI 2026-10-16).
+# softmax (explicit path) x LR {4e-3, 8e-3} x warmup {200, 0} x 3 seeds = 12 runs.
+group: stability_explicit
+base: configs/stability_explicit_base.yaml
+axes:
+  seed: [0, 1, 2]
+  train.warmup: [200, 0]
+  train.lr: [4.0e-3, 8.0e-3]
+  model.attn: [softmax]
+est_min: {softmax: 60}
+pack_n: 1   # one task per pack: lets several Hopper workers share the grid (2026-10-18)

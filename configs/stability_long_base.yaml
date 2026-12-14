@@ -1,0 +1,8 @@
+# HYPOTHESES appendix F (v1.15): do the no-warmup gaps hold at 5B tokens? Same length as the function
+# sweep (9600 steps x 0.52M), warmup 0, one LR for all arms. Curves only: no checkpoint, no function evals.
+include: [base.yaml, model_M.yaml]
+group: stability_long
+train: {batch_size: 512, micro_batch: 32, steps: 9600, warmup: 0, lr: 4.0e-3}
+log: {eval_every: 400, diag_every: 400}
+ckpt: {keep_fracs: [], keep_final: false}
+final_evals: []

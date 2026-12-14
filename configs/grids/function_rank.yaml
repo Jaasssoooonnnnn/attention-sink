@@ -1,0 +1,12 @@
+# HYPOTHESES v1.9 §E (PI 2026-11-15): effective rank per layer, 4 arms x seed 0, tuned LRs. B200 queue.
+group: function_rank
+base: configs/function_rank_base.yaml
+axes:
+  seed: [0]
+arms:
+  softmax:   [model.attn=softmax,  train.lr=0.004]
+  gated:     [model.attn=gated,    train.lr=0.004]
+  softpick:  [model.attn=softpick, train.lr=0.002]
+  vscale:    [model.attn=vscale,   train.lr=0.002]
+est_min: {softmax: 190, gated: 200, softpick: 285, vscale: 200}
+pack_n: 1

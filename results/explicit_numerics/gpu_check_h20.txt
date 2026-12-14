@@ -1,0 +1,8 @@
+torch 2.8.0+cu128 NVIDIA H20
+dtype of x.float() @ x.float() under autocast(bf16): torch.bfloat16
+ softmax sigma=  4 | sdpa O=1.73e-03 dQ=3.57e-03 | sdpa[compile] O=1.73e-03 dQ=3.57e-03 | explicit O=9.46e-03 dQ=1.16e-02 | explicit[compile] O=9.46e-03 dQ=1.16e-02 | explicit_fp32S O=2.25e-03 dQ=2.37e-03 | explicit_fp32S[compile] O=2.25e-03 dQ=2.95e-03
+ softmax sigma= 32 | sdpa O=1.14e-03 dQ=6.92e-03 | sdpa[compile] O=1.14e-03 dQ=6.92e-03 | explicit O=2.54e-02 dQ=8.93e-02 | explicit[compile] O=2.54e-02 dQ=8.93e-02 | explicit_fp32S O=1.42e-03 dQ=2.37e-03 | explicit_fp32S[compile] O=1.42e-03 dQ=2.95e-03
+ softmax sigma=128 | sdpa O=6.19e-04 dQ=7.78e-03 | sdpa[compile] O=6.19e-04 dQ=7.78e-03 | explicit O=4.98e-02 dQ=3.49e-01 | explicit[compile] O=4.98e-02 dQ=3.49e-01 | explicit_fp32S O=7.64e-04 dQ=2.37e-03 | explicit_fp32S[compile] O=7.64e-04 dQ=2.93e-03
+softpick sigma=  4 | explicit O=9.48e-03 dQ=1.21e-02 | explicit[compile] O=9.48e-03 dQ=1.16e-02 | explicit_fp32S O=2.26e-03 dQ=2.37e-03 | explicit_fp32S[compile] O=2.26e-03 dQ=2.95e-03
+softpick sigma= 32 | explicit O=2.54e-02 dQ=8.93e-02 | explicit[compile] O=2.54e-02 dQ=8.93e-02 | explicit_fp32S O=1.42e-03 dQ=2.37e-03 | explicit_fp32S[compile] O=1.42e-03 dQ=2.95e-03
+softpick sigma=128 | explicit O=4.98e-02 dQ=3.49e-01 | explicit[compile] O=4.98e-02 dQ=3.49e-01 | explicit_fp32S O=7.64e-04 dQ=2.37e-03 | explicit_fp32S[compile] O=7.64e-04 dQ=2.93e-03

@@ -1,0 +1,5 @@
+# HYPOTHESES appendix E (v1.15): softmax on the explicit attention path with fp32 scores, across the
+# stability grid. Compared cell by cell with the fused-kernel softmax of the main grid.
+include: [stability_base.yaml]
+group: explicit_fp32_grid
+model: {attn: softmax, force_explicit: true, explicit_fp32_scores: true}

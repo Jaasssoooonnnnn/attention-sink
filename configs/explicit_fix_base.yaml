@@ -1,0 +1,3 @@
+# HYPOTHESES appendix A: explicit attention path with fp32 logits (autocast off for QK^T and the probabilities).
+include: [stability_base.yaml]
+group: explicit_fix

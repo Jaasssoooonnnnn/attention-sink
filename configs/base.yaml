@@ -1,0 +1,39 @@
+# Shared recipe for every arm. Arms differ ONLY in model.attn (and the gated FFN width that
+# offsets the gate's parameters, applied automatically by model.match_params).
+model:
+  vocab_size: 50304        # GPT-2 BPE (50257) + BOS id 50257, padded
+  rope_base: 10000.0
+  norm_eps: 1.0e-5
+  init_std: 0.02
+  softpick_eps: 1.0e-6
+  vscale_sigma: 0.02
+  gate_mode: learned
+  match_params: true
+data:
+  main: fineweb_edu
+  aux: code_python         # held-out domain: never in main training data
+  seq_len: 1024            # BOS + 1023 corpus tokens
+train:
+  min_lr_frac: 0.1
+  schedule: cosine
+  weight_decay: 0.1        # 2-D matrices only (incl. embeddings, gate W); no decay on norms / V-scale theta
+  beta1: 0.9
+  beta2: 0.95
+  adam_eps: 1.0e-8
+  grad_clip: 1.0
+  compile: true
+log:
+  every: 10
+  eval_every: 250
+  diag_every: 250
+  diag_early: [0, 25, 50, 100, 150, 200, 300, 400, 600, 800]
+  val_seqs: 256            # 262k val tokens, fixed across runs
+  diag_seqs: 8
+  eval_bs: 16
+ckpt:
+  every_min: 20
+  keep_fracs: []
+  keep_final: true
+  final_weights_only: true
+  final_dtype: bf16
+stop_on_blowup: {loss: 9.0, patience_steps: 200}

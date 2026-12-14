@@ -1,0 +1,9 @@
+# H3 migration diagnostics on function-sweep final checkpoints (no training). PROTOCOL.md §4.5.
+#   for c in ckpt/function/*/final.pt; do python -m asink.evaluate --config configs/migration.yaml --ckpt $c; done
+include: [base.yaml]
+group: migration
+eval:
+  n_chunks: 8          # 8 x 8 sequences x 1024 tokens
+  chunk: 8
+  with_grad: true      # gradient-sink ratio
+  evals: [abstain]

@@ -1,0 +1,26 @@
+# H2 branches from each main run's step-8640 checkpoint (submit after function/ is complete).
+# Each pack = [probe, injection] of ONE parent, in that order: the probe (H2 primary, configs/probe_base.yaml)
+# reads the branch point first; the injection branch (H2 secondary: last 10% with 25% code, same cosine
+# schedule as the parent; compare with the parent's own final code loss) then deletes it.
+# gated_const has no injection branch; its probe deletes the branch point itself (extra, packed last).
+group: function
+queue: function_branches
+base: configs/function_base.yaml
+axes:
+  seed: [0, 1, 2]
+arms:
+  softmax_probe:   ['@base=configs/probe_base.yaml', model.attn=softmax,  train.lr=0.004]
+  softmax_inject:  [model.attn=softmax,  train.lr=0.004, inject.enabled=true, inject.start_frac=0.9, inject.ratio=0.25, init_from.parent=auto, init_from.step=8640, init_from.delete_after=true, ckpt.keep_final=false, 'ckpt.keep_fracs=[]', 'final_evals=[]']
+  gated_probe:     ['@base=configs/probe_base.yaml', model.attn=gated,    train.lr=0.004]
+  gated_inject:    [model.attn=gated,    train.lr=0.004, inject.enabled=true, inject.start_frac=0.9, inject.ratio=0.25, init_from.parent=auto, init_from.step=8640, init_from.delete_after=true, ckpt.keep_final=false, 'ckpt.keep_fracs=[]', 'final_evals=[]']
+  softpick_probe:  ['@base=configs/probe_base.yaml', model.attn=softpick, train.lr=0.002]
+  softpick_inject: [model.attn=softpick, train.lr=0.002, inject.enabled=true, inject.start_frac=0.9, inject.ratio=0.25, init_from.parent=auto, init_from.step=8640, init_from.delete_after=true, ckpt.keep_final=false, 'ckpt.keep_fracs=[]', 'final_evals=[]']
+  vscale_probe:    ['@base=configs/probe_base.yaml', model.attn=vscale,   train.lr=0.002]
+  vscale_inject:   [model.attn=vscale,   train.lr=0.002, inject.enabled=true, inject.start_frac=0.9, inject.ratio=0.25, init_from.parent=auto, init_from.step=8640, init_from.delete_after=true, ckpt.keep_final=false, 'ckpt.keep_fracs=[]', 'final_evals=[]']
+extra:
+  - [seed=0, '@base=configs/probe_base.yaml', model.attn=gated, model.gate_mode=const, train.lr=0.004, init_from.delete_after=true]
+  - [seed=1, '@base=configs/probe_base.yaml', model.attn=gated, model.gate_mode=const, train.lr=0.004, init_from.delete_after=true]
+  - [seed=2, '@base=configs/probe_base.yaml', model.attn=gated, model.gate_mode=const, train.lr=0.004, init_from.delete_after=true]
+# probe ~0.2x and injection ~0.1x of a main run (no final evals)
+est_min: {softmax: 35, gated: 37, softpick: 55, vscale: 37}
+pack_n: 2

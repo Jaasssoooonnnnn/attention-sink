@@ -1,0 +1,4 @@
+# QK-norm robustness grid (HYPOTHESES v1.3, item d): stability_base with per-head RMSNorm on q, k.
+include: [stability_base.yaml]
+group: stability_qknorm
+model: {qk_norm: true}
