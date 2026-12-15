@@ -1,4 +1,4 @@
-"""Figures 2 and 3 of the blog post, drawn from results/ (same data as analysis/followup_fig.py).
+"""Figures 3 and 4 of the blog post, drawn from results/ (same data as analysis/followup_fig.py).
 
   python blog_figures/make_followup_figures.py     # writes blog_figures/lr_extended.png, long_nowarmup.png
 """

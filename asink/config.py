@@ -11,7 +11,7 @@ DEFAULTS = {
     "model": {"vocab_size": 50304, "d_model": 512, "n_layers": 8, "n_heads": 8, "d_ff": 1536,
               "attn": "softmax", "gate_mode": "learned", "rope_base": 10000.0, "norm_eps": 1e-5,
               "init_std": 0.02, "softpick_eps": 1e-6, "vscale_sigma": 0.02, "match_params": True,
-              "qk_norm": False, "force_explicit": False, "explicit_fp32_scores": False},
+              "qk_norm": False, "force_explicit": False, "explicit_fp32_scores": False, "out_gate": False},
     "data": {"root": "data", "main": "fineweb_edu", "aux": "code_python", "seq_len": 1024},
     "train": {"batch_size": 256, "micro_batch": 32, "steps": 1000, "lr": 1e-3, "min_lr_frac": 0.1,
               "warmup": 100, "schedule": "cosine", "decay_frac": 0.2, "weight_decay": 0.1,
@@ -85,6 +85,7 @@ def default_name(cfg):
     m, t = cfg["model"], cfg["train"]
     gm = m.get("gate_mode", "learned")
     arm = m["attn"] + (f"-{gm}" if m["attn"] == "gated" and gm != "learned" else "")
+    arm += "-gate" if m.get("out_gate") else ""
     arm += ("-qk" if m.get("qk_norm") else "") + ("-expl" if m.get("force_explicit") else "")
     arm += "-f32" if m.get("explicit_fp32_scores") else ""
     s = f"{arm}_d{m['d_model']}L{m['n_layers']}_lr{t['lr']:g}_wu{t['warmup']}_s{cfg['seed']}"

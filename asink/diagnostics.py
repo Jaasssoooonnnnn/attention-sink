@@ -223,6 +223,32 @@ def layer_grad_norms(model):
     return res
 
 
+def group_grad_norms(model):
+    """Gradient L2 norm by parameter group (call after backward, before clipping): the parameters outside
+    the blocks (input embedding, final norm, output head) and the parts of block 0. Logging only."""
+    def norm(params):
+        s = 0.0
+        for p in params:
+            if p.grad is not None:
+                s += float(p.grad.detach().float().pow(2).sum())
+        return math.sqrt(s)
+
+    b0 = model.blocks[0]
+    at = b0.attn
+    out = {"embed": norm(model.embed.parameters()), "ln_f": norm(model.ln_f.parameters()),
+           "head": norm(model.head.parameters()),
+           "b0_attn": norm(at.parameters()), "b0_mlp": norm(b0.mlp.parameters()),
+           "b0_ln": norm(list(b0.ln1.parameters()) + list(b0.ln2.parameters())),
+           "b0_qk": norm(list(at.q.parameters()) + list(at.k.parameters())),
+           "b0_vo": norm(list(at.v.parameters()) + list(at.o.parameters()))}
+    gate = [p for k, p in at.named_parameters() if k.startswith("gate")]
+    if gate:
+        out["b0_gate"] = norm(gate)
+        out["gate_all"] = norm([p for blk in model.blocks for k, p in blk.attn.named_parameters()
+                                if k.startswith("gate")])
+    return out
+
+
 def mean_nested(xs):
     """Average a list of (nested) diag dicts / lists elementwise, ignoring NaN."""
     if isinstance(xs[0], dict):

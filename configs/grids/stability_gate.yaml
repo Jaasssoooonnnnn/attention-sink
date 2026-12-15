@@ -1,0 +1,19 @@
+# HYPOTHESES appendix G (v1.17, 2026-12-14): 2 gate controls x 4 stress cells x 3 seeds = 24 runs.
+# Cells: warmup 0 at LR 4e-3 and 8e-3 (references in results/stability), warmup 200 at LR 16e-3 and
+# 32e-3 (references in results/stability_fail). Primary metric: final val loss against the existing
+# softmax and gated runs of the same cell. Hopper (H100 or H200).
+group: stability_gate
+base: configs/stability_gate_base.yaml
+axes:
+  seed: [0, 1, 2]
+arms:
+  head_wu0_lr4:     [model.attn=gated, model.gate_mode=head,  train.warmup=0,   train.lr=0.004]
+  const_wu0_lr4:    [model.attn=gated, model.gate_mode=const, train.warmup=0,   train.lr=0.004]
+  head_wu0_lr8:     [model.attn=gated, model.gate_mode=head,  train.warmup=0,   train.lr=0.008]
+  const_wu0_lr8:    [model.attn=gated, model.gate_mode=const, train.warmup=0,   train.lr=0.008]
+  head_wu200_lr16:  [model.attn=gated, model.gate_mode=head,  train.warmup=200, train.lr=0.016]
+  const_wu200_lr16: [model.attn=gated, model.gate_mode=const, train.warmup=200, train.lr=0.016]
+  head_wu200_lr32:  [model.attn=gated, model.gate_mode=head,  train.warmup=200, train.lr=0.032]
+  const_wu200_lr32: [model.attn=gated, model.gate_mode=const, train.warmup=200, train.lr=0.032]
+est_min: {gated: 43}
+pack_n: 1

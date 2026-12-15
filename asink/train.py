@@ -25,7 +25,7 @@ import torch
 
 from .config import build_config, default_name
 from .data import Source, TrainStream, make_batch, fixed_val_windows, load_meta
-from .diagnostics import diagnose, layer_grad_norms, migration_diag
+from .diagnostics import diagnose, group_grad_norms, layer_grad_norms, migration_diag
 from .evals import val_loss, length_extrapolation, kv_eviction, abstention_ablation
 from .model import GPT, ModelConfig
 
@@ -263,6 +263,7 @@ def main():
             loss_acc += loss.detach().float() / n_micro
         log_step = step % lg["every"] == 0
         lgn = layer_grad_norms(model) if log_step else None
+        ggn = group_grad_norms(model) if log_step else None
         gn = torch.nn.utils.clip_grad_norm_(model.parameters(), t["grad_clip"] if t["grad_clip"] else float("inf"))
         lv, gv = float(loss_acc), float(gn)
         finite = math.isfinite(lv) and math.isfinite(gv)
@@ -296,6 +297,7 @@ def main():
                 rec["inj"] = block["inj"]
             if lgn is not None:
                 rec["layer_gnorm"] = lgn
+                rec["group_gnorm"] = ggn
             emit(rec)
             block = {"loss": [], "gnorm": [], "lr": [], "inj": []}
             tp_t, tp_steps = time.time(), 0

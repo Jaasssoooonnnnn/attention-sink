@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stress grid: loss, sink rate and largest activation in every cell</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font: 14px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #222; }
+  #wrap { max-width: 760px; margin: 0 auto; padding: 6px 4px 0; position: relative; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-bottom: 6px; }
+  .grp { display: flex; align-items: center; gap: 7px; }
+  .grp > span { color: #555; font-size: 13px; }
+  .seg { display: inline-flex; border: 1px solid #c4c4c4; border-radius: 6px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 13px; padding: 4px 11px; border: 0; border-left: 1px solid #c4c4c4;
+                background: #fff; color: #333; cursor: pointer; }
+  .seg button:first-child { border-left: 0; }
+  .seg button[aria-pressed="true"] { background: #1F4E79; color: #fff; }
+  .seg button:focus-visible { outline: 2px solid #E3A33B; outline-offset: -2px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; margin: 0 0 0 64px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+  .note { color: #666; font-size: 12px; margin: 4px 0 0 64px; }
+  #tip { position: absolute; pointer-events: none; background: rgba(255,255,255,.97); border: 1px solid #bbb;
+         border-radius: 6px; padding: 6px 10px; font-size: 12.5px; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+         display: none; white-space: nowrap; }
+  #tip table { border-collapse: collapse; margin-top: 3px; }
+  #tip td { padding: 1px 10px 1px 0; }
+  #tip td.v { font-weight: 600; text-align: right; }
+  #tip td.s { color: #777; padding-right: 0; }
+  #tip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="row">
+    <div class="grp"><span>Show</span><div class="seg" id="metric"></div></div>
+    <div class="grp"><span>Warmup</span><div class="seg" id="warm"></div></div>
+  </div>
+  <svg id="chart" viewBox="0 0 760 390" role="img"
+       aria-label="Final loss, share of heads with a sink, and largest activation for four attention mechanisms at six peak learning rates"></svg>
+  <div class="legend" id="legend"></div>
+  <div class="note">Lines are three-seed means and dots are seeds, after 1B tokens. Softpick uses fp32 attention scores
+    except at 1e-3 to 4e-3 with warmup, where only the original runs exist. Hover or tap a learning rate for the numbers.</div>
+  <div id="tip"></div>
+</div>
+<script>
+var D = {"lrs":[1,2,4,8,16,32],"models":[{"key":"softmax","label":"softmax","color":"#1F4E79","wu200":[{"loss":[3.308,3.306,3.289],"sink":[56.9,60.4,57.6],"act":[288,273,234]},{"loss":[3.24,3.25,3.241],"sink":[53.5,63.9,52.1],"act":[966,742,1018]},{"loss":[3.221,3.265,3.237],"sink":[43.8,20.8,34.7],"act":[2538,2006,3038]},{"loss":[4.818,4.935,4.768],"sink":[4.9,2.8,2.1],"act":[92216,48073,35432]},{"loss":[5.926,5.963,5.974],"sink":[4.2,5.6,2.8],"act":[124848,169693,143674]},{"loss":[6.206,6.157,6.1],"sink":[1.4,9.7,6.9],"act":[373724,243713,290616]}],"wu0":[{"loss":[3.49,3.525,3.545],"sink":[42.4,45.8,39.6],"act":[222,162,122]},{"loss":[3.574,3.583,3.638],"sink":[16.7,20.1,17.4],"act":[1400,855,1194]},{"loss":[4.609,4.421,4.541],"sink":[5.6,6.9,4.9],"act":[9241,14042,17720]},{"loss":[5.585,5.723,5.567],"sink":[2.8,9.7,2.8],"act":[58311,91232,58080]},{"loss":[5.87,5.787,5.767],"sink":[6.2,4.9,4.9],"act":[158294,220190,198853]},{"loss":[6.0,6.205,6.086],"sink":[5.6,6.2,0.0],"act":[241638,943910,555064]}]},{"key":"vscale","label":"V-scale","color":"#7FA7D1","wu200":[{"loss":[3.318,3.321,3.307],"sink":[54.9,61.8,54.9],"act":[67,59,51]},{"loss":[3.285,3.283,3.278],"sink":[47.9,52.8,44.4],"act":[275,420,353]},{"loss":[3.294,3.288,3.339],"sink":[23.6,27.1,23.6],"act":[1621,1598,1177]},{"loss":[4.819,4.706,4.67],"sink":[6.2,6.2,9.0],"act":[94004,83890,77757]},{"loss":[5.763,5.887,6.006],"sink":[4.9,4.2,16.7],"act":[103806,162060,287970]},{"loss":[6.264,6.293,6.183],"sink":[4.9,3.5,3.5],"act":[665932,506198,405370]}],"wu0":[{"loss":[3.433,3.332,3.453],"sink":[43.1,63.9,41.7],"act":[86,96,68]},{"loss":[3.514,3.561,3.477],"sink":[25.0,25.7,15.3],"act":[392,599,577]},{"loss":[4.388,4.251,4.397],"sink":[9.0,11.1,6.2],"act":[20782,25019,15151]},{"loss":[5.661,5.613,5.648],"sink":[11.1,4.9,12.5],"act":[71305,63779,60840]},{"loss":[5.814,6.041,5.904],"sink":[5.6,2.8,4.2],"act":[164966,251251,278064]},{"loss":[6.033,5.985,6.161],"sink":[3.5,4.9,4.2],"act":[382999,292589,605973]}]},{"key":"gated","label":"gated","color":"#C0504D","wu200":[{"loss":[3.294,3.299,3.292],"sink":[9.0,12.5,9.0],"act":[37,60,40]},{"loss":[3.235,3.241,3.237],"sink":[8.3,6.9,9.7],"act":[218,228,197]},{"loss":[3.226,3.215,3.215],"sink":[13.2,11.8,11.8],"act":[614,519,515]},{"loss":[4.755,4.627,4.628],"sink":[13.9,22.2,4.2],"act":[25060,12810,15880]},{"loss":[5.164,5.241,5.142],"sink":[4.9,1.4,6.9],"act":[59890,66124,75099]},{"loss":[5.358,5.285,5.458],"sink":[0.7,2.8,14.6],"act":[177916,80912,74758]}],"wu0":[{"loss":[3.374,3.406,3.382],"sink":[13.9,13.9,13.2],"act":[67,111,105]},{"loss":[3.413,3.472,3.485],"sink":[11.1,7.6,11.1],"act":[364,610,462]},{"loss":[4.307,4.089,4.009],"sink":[5.6,9.7,6.2],"act":[11737,7235,12703]},{"loss":[5.196,5.091,5.199],"sink":[2.8,5.6,5.6],"act":[62922,40694,48062]},{"loss":[5.409,5.361,5.289],"sink":[0.7,4.2,3.5],"act":[130197,110603,73910]},{"loss":[5.535,5.512,5.563],"sink":[2.8,33.3,3.5],"act":[159383,233206,167259]}]},{"key":"softpick","label":"softpick","color":"#E3A33B","wu200":[{"loss":[3.271,3.266,3.271],"sink":[0.7,0.7,0.0],"act":[51,40,43]},{"loss":[3.224,3.23,3.235],"sink":[1.4,0.7,0.7],"act":[297,330,323]},{"loss":[3.367,3.335,3.221],"sink":[10.4,7.6,4.2],"act":[1223,1664,1155]},{"loss":[4.687,4.671,4.66],"sink":[9.0,12.5,4.2],"act":[31759,43549,35478]},{"loss":[5.867,5.967,5.974],"sink":[2.1,10.4,4.2],"act":[132931,139696,113655]},{"loss":[6.221,6.111,6.191],"sink":[5.6,5.6,3.5],"act":[276672,354094,372649]}],"wu0":[{"loss":[3.444,3.43,3.406],"sink":[3.5,4.9,9.0],"act":[190,130,173]},{"loss":[3.477,3.491,3.467],"sink":[15.3,10.4,13.9],"act":[1150,787,572]},{"loss":[4.171,3.911,3.788],"sink":[12.5,4.9,13.9],"act":[10955,19855,15463]},{"loss":[5.534,5.562,5.413],"sink":[2.1,2.1,1.4],"act":[63131,50174,77405]},{"loss":[5.961,5.874,5.829],"sink":[4.2,2.1,0.0],"act":[303512,208602,169039]},{"loss":[6.021,6.007,6.155],"sink":[0.0,2.1,6.2],"act":[496036,251173,640420]}]}],"softpick_bf16":[[200,1],[200,2],[200,4]]};
+var NS = "http://www.w3.org/2000/svg";
+var W = 760, H = 390, L = 64, R = 16, T = 14, B = 50;
+var METRICS = {
+  sink: {label: "Heads with a sink", axis: "heads with a sink (%)", dom: [0, 80], ticks: [0, 20, 40, 60, 80], log: false,
+         fmt: function (v) { return v.toFixed(0) + "%"; }, tick: function (v) { return v + "%"; }},
+  act: {label: "Largest activation", axis: "largest mid-layer activation (log scale)", dom: [10, 1e6],
+        ticks: [10, 100, 1e3, 1e4, 1e5, 1e6], log: true,
+        fmt: function (v) { return Math.round(v).toLocaleString("en-US"); },
+        tick: function (v) { return v >= 1e6 ? (v / 1e6) + "M" : v >= 1e3 ? (v / 1e3) + "k" : String(v); }},
+  loss: {label: "Validation loss", axis: "validation loss after 1B tokens", dom: [3.0, 6.6],
+         ticks: [3.5, 4, 4.5, 5, 5.5, 6, 6.5], log: false,
+         fmt: function (v) { return v.toFixed(2); }, tick: function (v) { return v.toFixed(1); }}
+};
+var WARM = {wu200: "200 steps", wu0: "none"};
+var state = {metric: "sink", wu: "wu200"};
+var svg = document.getElementById("chart"), tip = document.getElementById("tip"), wrap = document.getElementById("wrap");
+
+function mean(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+function el(name, attrs, text) {
+  var e = document.createElementNS(NS, name);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+function xpos(i) { return L + (i + 0.5) * (W - L - R) / 6; }
+function ypos(m, v) {
+  var a = m.dom[0], b = m.dom[1];
+  var t = m.log ? (Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)) : (v - a) / (b - a);
+  t = Math.max(0, Math.min(1, t));
+  return H - B - t * (H - B - T);
+}
+(function () {
+  var top = 1e6;
+  D.models.forEach(function (m) { ["wu200", "wu0"].forEach(function (w) { m[w].forEach(function (c) {
+    c.act.forEach(function (v) { while (v > top) top *= 10; }); }); }); });
+  METRICS.act.dom[1] = top;
+  for (var t = 1e7; t <= top; t *= 10) METRICS.act.ticks.push(t);
+})();
+
+function buttons(id, options, key) {
+  var box = document.getElementById(id);
+  Object.keys(options).forEach(function (k) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = options[k].label || options[k];
+    b.setAttribute("aria-pressed", String(state[key] === k));
+    b.addEventListener("click", function () {
+      state[key] = k;
+      Array.prototype.forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+      draw();
+    });
+    box.appendChild(b);
+  });
+}
+
+function showTip(i) {
+  var m = METRICS[state.metric];
+  var rows = D.models.map(function (mod) {
+    var c = mod[state.wu][i][state.metric];
+    return "<tr><td><i style='background:" + mod.color + "'></i>" + mod.label + "</td><td class='v'>" + m.fmt(mean(c)) +
+           "</td><td class='s'>" + c.map(m.fmt).join(", ") + "</td></tr>";
+  }).join("");
+  tip.innerHTML = "<b>Peak LR " + D.lrs[i] + "e-3</b>, warmup " + WARM[state.wu] + "<table>" + rows + "</table>";
+  tip.style.display = "block";
+  var box = svg.getBoundingClientRect(), outer = wrap.getBoundingClientRect(), s = box.width / W;
+  var x = box.left - outer.left + xpos(i) * s, tw = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(outer.width - tw, i >= 3 ? x - tw - 14 : x + 14)) + "px";
+  tip.style.top = (box.top - outer.top + (T + 34) * s) + "px";
+}
+
+function draw() {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  tip.style.display = "none";
+  var m = METRICS[state.metric], cw = (W - L - R) / 6;
+  el("rect", {x: L + 4 * cw, y: T, width: 2 * cw, height: H - B - T, fill: "#f1f1f1"});
+  el("text", {x: L + 5 * cw, y: T + 16, "text-anchor": "middle", "font-size": 11.5, fill: "#666"}, "softmax stops learning");
+  m.ticks.forEach(function (t) {
+    var y = ypos(m, t);
+    el("line", {x1: L, x2: W - R, y1: y, y2: y, stroke: "#e2e2e2", "stroke-width": 1});
+    el("text", {x: L - 8, y: y + 4, "text-anchor": "end", "font-size": 12, fill: "#444"}, m.tick(t));
+  });
+  el("line", {x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "#555", "stroke-width": 1});
+  D.lrs.forEach(function (lr, i) {
+    el("text", {x: xpos(i), y: H - B + 18, "text-anchor": "middle", "font-size": 12.5, fill: "#333"}, String(lr));
+  });
+  el("text", {x: L + (W - L - R) / 2, y: H - 10, "text-anchor": "middle", "font-size": 13, fill: "#333"}, "peak learning rate (×1e-3)");
+  el("text", {x: 16, y: T + (H - B - T) / 2, "text-anchor": "middle", "font-size": 13, fill: "#333",
+              transform: "rotate(-90 16 " + (T + (H - B - T) / 2) + ")"}, m.axis);
+  var hi = el("rect", {x: L, y: T, width: cw, height: H - B - T, fill: "rgba(31,78,121,0.07)", visibility: "hidden"});
+  D.models.forEach(function (mod, k) {
+    var dx = (k - 1.5) * 7, pts = [];
+    mod[state.wu].forEach(function (c, i) {
+      c[state.metric].forEach(function (v) {
+        el("circle", {cx: xpos(i) + dx, cy: ypos(m, v), r: 2.6, fill: mod.color, "fill-opacity": 0.45});
+      });
+      pts.push([xpos(i) + dx, ypos(m, mean(c[state.metric]))]);
+    });
+    el("polyline", {points: pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "),
+                    fill: "none", stroke: mod.color, "stroke-width": 2.4, "stroke-linejoin": "round"});
+    pts.forEach(function (p) {
+      el("circle", {cx: p[0], cy: p[1], r: 4.6, fill: mod.color, stroke: "#fff", "stroke-width": 1.2});
+    });
+  });
+  D.lrs.forEach(function (lr, i) {
+    var hit = el("rect", {x: L + i * cw, y: T, width: cw, height: H - B - T + 24, fill: "transparent", style: "cursor:pointer"});
+    function on() { hi.setAttribute("x", L + i * cw); hi.setAttribute("visibility", "visible"); showTip(i); }
+    function off() { hi.setAttribute("visibility", "hidden"); tip.style.display = "none"; }
+    hit.addEventListener("mouseenter", on);
+    hit.addEventListener("mouseleave", off);
+    hit.addEventListener("click", on);
+  });
+}
+
+buttons("metric", METRICS, "metric");
+buttons("warm", WARM, "wu");
+document.getElementById("legend").innerHTML = D.models.map(function (mod) {
+  return "<span><i style='background:" + mod.color + "'></i>" + mod.label + "</span>";
+}).join("");
+draw();
+</script>
+</body>
+</html>

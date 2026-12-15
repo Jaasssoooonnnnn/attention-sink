@@ -26,6 +26,8 @@ class ModelConfig:
                                    # 2505.06708 Table 4 row 6) |
                                    # head (one query-dependent scalar gate per head, sigma(w_h . x);
                                    # HYPOTHESES v1.9 §C2)
+    out_gate: bool = False         # softpick only: put the gated arm's learned gate (2505.06708 G1) on the
+                                   # head outputs as well (HYPOTHESES appendix H)
     rope_base: float = 10000.0
     norm_eps: float = 1e-5
     init_std: float = 0.02
@@ -45,6 +47,8 @@ class ModelConfig:
         if self.attn == "gated" and self.gate_mode == "head" and self.match_params:
             return self.d_ff - round(self.n_heads / 3)     # offsets the d_model x n_heads gate
         if self.attn == "gated" and self.gate_mode != "const" and self.match_params:
+            return self.d_ff - round(self.d_model / 3)
+        if self.out_gate and self.match_params:              # same d_model^2 gate as the gated arm
             return self.d_ff - round(self.d_model / 3)
         return self.d_ff
 
@@ -180,6 +184,8 @@ class Attention(nn.Module):
                 self.gate = nn.Linear(d, d, bias=False)
                 if cfg.gate_mode == "frozen":
                     self.gate.weight.requires_grad_(False)
+        elif cfg.out_gate:
+            self.gate = nn.Linear(d, d, bias=False)
         if cfg.qk_norm:
             self.q_norm = RMSNorm(Dh, cfg.norm_eps)
             self.k_norm = RMSNorm(Dh, cfg.norm_eps)
@@ -264,6 +270,9 @@ class Attention(nn.Module):
             elif ablate == "meanize_gate":  # keep head/dim-average gate, drop per-query variation
                 g = g.mean(1, keepdim=True).expand_as(g)
             y = (y.float() * g).type_as(y)
+        elif self.cfg.out_gate:
+            g = torch.sigmoid(self.gate(x).float()).view(B, T, H, Dh)
+            y = (y.float() * g).type_as(y)
         out = self.o(y.reshape(B, T, d))
         if rec is not None:
             rec["A"] = A.detach()                  # (B,H,T,T) fp32
@@ -318,6 +327,7 @@ class GPT(nn.Module):
         super().__init__()
         assert cfg.attn in ATTN_TYPES, cfg.attn
         assert cfg.gate_mode in ("learned", "frozen", "const", "head"), cfg.gate_mode
+        assert not cfg.out_gate or cfg.attn == "softpick", "out_gate is defined for softpick only"
         self.cfg = cfg
         self.embed = nn.Embedding(cfg.vocab_size, cfg.d_model)
         self.blocks = nn.ModuleList([Block(cfg, i) for i in range(cfg.n_layers)])

@@ -85,16 +85,17 @@ A run counts as done when its row exists in `results/<group>/`. Runs that diverg
 
 | section of the post | result groups | analysis |
 |---|---|---|
-| Four models, plasticity, abstention, KV eviction, length extrapolation | `function` | `function.py`, `verdicts.py`, `supplementary.py` |
+| Four models that differ in one formula; A new domain is learned equally fast; The sink's job moves into the gate; What removing the sink does not buy | `function` | `function.py`, `verdicts.py`, `supplementary.py` |
 | Nothing diverges (96 runs) | `stability` | `stability.py`, `stability_posthoc.py` |
-| Pushing softmax until it fails | `stability_fail_scout` (12), `stability_fail` (48) | `followup.py` |
-| After 5B tokens without warmup | `stability_long` (12) | `followup.py` |
-| A numerical trap in custom attention | `stability_explicit`, `explicit_fix`, `explicit_fix_wu0`, `explicit_fp32_grid`, `explicit_numerics` | `stability_robust.py`, `explicit_path_numerics.py`, `supplementary.py`, `followup.py` |
-| Quantization | `quant`, `quant_mech`, `quant_mech2`, `ma_where` | `quant.py`, `quant_mech.py`, `quant_mech2.py`, `ma_where.py` |
-| Rank collapse | `function_rank` | `supplementary.py` |
+| Softmax stalls before it diverges; Under enough stress every model loses its sink | `stability_fail_scout` (12), `stability_fail` (48) | `followup.py` |
+| The scalar and constant gates in the stress cells | `stability_gate` (24) | `gate_stress.py` |
+| After 5B tokens only the gate keeps its lead | `stability_long` (12) | `followup.py` |
+| The one divergence was a precision bug | `stability_explicit`, `explicit_fix`, `explicit_fix_wu0`, `explicit_fp32_grid`, `explicit_numerics` | `stability_robust.py`, `explicit_path_numerics.py`, `supplementary.py`, `followup.py` |
+| Two things that do follow the sink token: quantization | `quant`, `quant_mech`, `quant_mech2`, `ma_where` | `quant.py`, `quant_mech.py`, `quant_mech2.py`, `ma_where.py` |
+| Two things that do follow the sink token: rank | `function_rank` | `supplementary.py` |
 | At 300M parameters | `scale_L` | `verdicts.py`, `scale_L_seed_outlier.py` |
 
-Two groups are not discussed in the post: `repro_gate` is the small-model check that softmax grows a sink in this setup before anything else was run, and `stability_qknorm` repeats the high-pressure cells of the stress grid with QK-norm.
+Two groups are not discussed in the post: `repro_gate` is the small-model check that softmax grows a sink in this setup before anything else was run, and `stability_qknorm` repeats the high-pressure cells of the stress grid with QK-norm. `grad_by_layer.py` is a descriptive look at where the gradient norm sits in the 5B runs and is not used in the post either.
 
 Every analysis script reads only `results/` and can be rerun without a GPU, for example:
 
@@ -102,13 +103,14 @@ Every analysis script reads only `results/` and can be rerun without a GPU, for 
 python analysis/followup.py
 ```
 
-The figures of the post are drawn by the three scripts in `blog_figures/`:
+The figures of the post are drawn by two scripts in `blog_figures/`, which write their output next to themselves:
 
 | figures | script |
 |---|---|
-| 1, 5, 6, 7 | `blog_figures/make_main_figures.py` |
-| 2, 3 | `blog_figures/make_followup_figures.py` |
-| 4 | `blog_figures/make_stress_figures.py` |
+| 1, 2, 5, 6, 7, 8 and the interactive figure | `blog_figures/make_blog_figures.py` |
+| 3, 4 | `blog_figures/make_followup_figures.py` |
+
+The interactive figure is `stress_explorer.template.html` with the per-run numbers of the stress grid filled in. The other two scripts in that folder draw earlier versions of some of these figures and are not needed for the post.
 
 ## Decision rule
 

@@ -1,0 +1,4 @@
+# HYPOTHESES appendix G (v1.17): the scalar-gate and constant-gate controls in the four stress cells
+# where gated ends below softmax. Same recipe as the stability grid (1.05B tokens, clipping on).
+include: [stability_base.yaml]
+group: stability_gate

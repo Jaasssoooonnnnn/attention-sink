@@ -18,6 +18,7 @@ def arm_of(cfg):
     m = cfg["model"]
     gm = m.get("gate_mode", "learned")
     a = m["attn"] + (f"-{gm}" if m["attn"] == "gated" and gm != "learned" else "")
+    a += "-gate" if m.get("out_gate") else ""
     return (a + ("-qk" if m.get("qk_norm") else "") + ("-expl" if m.get("force_explicit") else "")
             + ("-f32" if m.get("explicit_fp32_scores") else ""))
 
